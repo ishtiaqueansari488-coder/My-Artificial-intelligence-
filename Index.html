@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI</title>
+<style>
+body{font-family:Arial;background:#111;color:white;margin:0;padding:10px}
+h2{text-align:center;color:#00ffcc}
+#chat{height:400px;overflow-y:auto;background:#222;padding:10px;border-radius:10px}
+.msg{margin:8px 0;padding:10px;border-radius:10px}
+.user{background:#00aaff;text-align:right}
+.ai{background:#333}
+#q{width:70%;padding:12px;border-radius:10px;border:none}
+#btn{width:22%;padding:12px;border:none;border-radius:10px;background:#00ffcc;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>🤖 My AI</h2>
+<div id="chat"><div class="msg ai">Hello! Mujhse kuch bhi poochho...</div></div>
+<br>
+<input id="q" placeholder="Yahan likho...">
+<button id="btn">Bhejo</button>
+<script>
+const API_KEY = https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContentcurl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+  -H 'Content-Type: application/json' \
+  -H 'X-goog-api-key: AQ.Ab8RN6J3uqtY_a-ZQtGhEFndq-PU9yn6Tp-5-Fp85XwG1NaSgg' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }'
+document.getElementById("btn").addEventListener("click", async function(){
+  let input = document.getElementById("q");
+  let text = input.value.trim();
+  if(!text) return;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += '<div class="msg user">'+text+'</div>';
+  input.value = "";
+  chat.innerHTML += '<div class="msg ai" id="loading">Sooch raha hun...</div>';
+  try{
+    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+API_KEY, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({contents:[{parts:[{text:text}]}]})
+    });
+    let data = await res.json();
+    let load = document.getElementById("loading");
+    if(load) load.remove();
+    if(data.candidates){
+      chat.innerHTML += '<div class="msg ai">'+data.candidates[0].content.parts[0].text+'</div>';
+    }else{
+      chat.innerHTML += '<div class="msg ai">Error: '+JSON.stringify(data).slice(0,300)+'</div>';
+    }
+  }catch(e){
+    let load = document.getElementById("loading");
+    if(load) load.remove();
+    chat.innerHTML += '<div class="msg ai">Net ya Key me masla hai.</div>';
+  }
+  chat.scrollTop = chat.scrollHeight;
+});
+</script>
+</body>
+</html>
